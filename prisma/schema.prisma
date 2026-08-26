@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Signal {
+  id         String   @id @default(cuid())
+  type       String   // LONG | SHORT
+  variant    String   // STANDARD | UNICORN | TURTLE_SOUP
+  timeframe  String   // M1 | M5 | M15 | H1 | H4
+  entry      Float
+  stopLoss   Float
+  takeProfit Float
+  riskReward Float
+  sweepLevel Float
+  mssLevel   Float
+  fvgTop     Float
+  fvgBot     Float
+  status     String   @default("ACTIVE") // ACTIVE | HIT_TP | HIT_SL | EXPIRED | CANCELLED
+  pnlPips    Float?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  closedAt   DateTime?
+  notified   Boolean  @default(false)
+}
+
+model Candle {
+  id        String @id @default(cuid())
+  timeframe String
+  time      Int
+  open      Float
+  high      Float
+  close     Float
+  low       Float
+  volume    Float
+
+  @@unique([timeframe, time])
+}
+
+model Settings {
+  id    String @id @default("default")
+  key   String @unique
+  value String
+}
